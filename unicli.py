@@ -133,7 +133,7 @@ def show_action_menu(stdscr, curr_details):
 
     while True:
         max_h, max_w = stdscr.getmaxyx()
-        menu_w = min(52, max_w - 4)
+        menu_w = min(54, max_w - 4)
         menu_h = len(options) + 4
         start_y = max(1, (max_h - menu_h) // 2)
         start_x = max(1, (max_w - menu_w) // 2)
@@ -141,18 +141,31 @@ def show_action_menu(stdscr, curr_details):
         win = curses.newwin(menu_h, menu_w, start_y, start_x)
         win.border()
         title = f" Copy Format for {curr_details['char']} "
-        win.addstr(0, max(1, (menu_w - len(title)) // 2), title, curses.A_BOLD)
+        
+        try:
+            win.addstr(0, max(1, (menu_w - len(title)) // 2), title[:menu_w - 2], curses.A_BOLD)
+        except curses.error:
+            pass
 
         for i, (label, val) in enumerate(options):
             num_str = f"[{i + 1}]"
             display_line = f" {num_str} {label:<18} ({val})"[:menu_w - 4]
-            if i == selected:
-                win.addstr(2 + i, 2, display_line, curses.color_pair(1) | curses.A_BOLD)
-            else:
-                win.addstr(2 + i, 2, display_line)
+            try:
+                if i == selected:
+                    win.addstr(2 + i, 2, display_line, curses.color_pair(1) | curses.A_BOLD)
+                else:
+                    win.addstr(2 + i, 2, display_line)
+            except curses.error:
+                pass
 
-        hint = "[1-8] Quick Select | [↑/↓] Move | [Enter] Copy | [ESC] Cancel"
-        win.addstr(menu_h - 1, max(1, (menu_w - len(hint)) // 2), hint, curses.A_DIM)
+        hint = "[1-8] Select | [↑/↓] Move | [Enter] Copy | [ESC] Cancel"
+        # Truncate hint so it doesn't collide with the window border corner
+        safe_hint = hint[:menu_w - 4]
+        try:
+            win.addstr(menu_h - 1, max(1, (menu_w - len(safe_hint)) // 2), safe_hint, curses.A_DIM)
+        except curses.error:
+            pass
+
         win.refresh()
 
         ch = stdscr.getch()
